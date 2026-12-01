@@ -6,16 +6,16 @@
 
 This project involves building and securing a simulated enterprise Windows environment using Windows Server 2025 and Active Directory Domain Services (AD DS).
 
-The lab is designed to demonstrate practical skills in centralized identity management, user and group administration, domain authentication, access control, security policy enforcement, and PowerShell automation.
+The lab demonstrates practical skills in centralized identity management, user and group administration, domain authentication, access control, security policy configuration, and PowerShell automation.
 
-The environment simulates an organization with multiple business departments and more than 1,000 fictional employee accounts.
+The environment simulates an organization with four business departments and 100 fictional employee accounts.
 
 ## Technologies & Tools
 
-- **Operating Systems:** Windows Server 2025, Windows 11
+- **Operating Systems:** Windows Server 2025 Standard, Windows 11 Pro
 - **Virtualization:** Oracle VirtualBox
 - **Directory Services:** Active Directory Domain Services (AD DS)
-- **Networking:** DNS, Virtual Networking, Static IP Configuration
+- **Networking:** DNS, Virtual Networking, Static IP Configuration, DHCP
 - **Automation:** PowerShell, CSV
 - **Administration:** Active Directory Users and Computers (ADUC), DNS Manager, Group Policy Management Console (GPMC)
 - **Security:** Identity and Access Management (IAM), Kerberos, Group Policy, NTFS Permissions, Role-Based Access Control (RBAC)
@@ -26,25 +26,29 @@ The environment simulates an organization with multiple business departments and
 
 - Deploy and configure a Windows Server 2025 domain controller.
 - Establish the `adlab.local` Active Directory domain.
-- Configure DNS and isolated virtual networking.
-- Assign static IP addresses and configure domain name resolution.
+- Configure DNS and isolated VirtualBox networking.
+- Assign a static IP address to the domain controller.
+- Configure client network settings and domain name resolution.
 - Integrate a Windows 11 client into the domain.
 
 ### 2. Identity & Access Management
 
 - Design departmental Organizational Units (OUs).
-- Automate provisioning of 1,000+ fictional employee accounts using PowerShell.
-- Organize users into departmental security groups.
+- Create departmental security groups.
 - Implement role-based access control and least-privilege principles.
-- Demonstrate user account administration and lifecycle management.
+- Automate provisioning of 100 fictional employee accounts using PowerShell and CSV.
+- Organize provisioned users into departmental OUs and security groups.
+- Demonstrate centralized user account administration.
 
 ### 3. Security Policies & Access Control
 
 - Create and configure Group Policy Objects (GPOs).
-- Implement password and account lockout policies.
-- Apply workstation security restrictions and selected software controls.
-- Configure NTFS permissions for departmental resources.
-- Validate authentication, authorization, and departmental access restrictions.
+- Configure password complexity, minimum password length, and password expiration settings.
+- Configure account lockout settings.
+- Configure departmental drive mappings.
+- Apply desktop wallpaper and workstation restrictions.
+- Configure removable storage access restrictions.
+- Configure shared departmental folders and access permissions.
 
 ### 4. Security Analysis
 
@@ -58,10 +62,9 @@ The environment simulates an organization with multiple business departments and
 
 - Verify network connectivity and DNS resolution.
 - Validate domain authentication from the Windows 11 client.
-- Confirm Group Policy application and enforcement.
-- Test departmental security group memberships and resource permissions.
-- Evaluate authorized and unauthorized access scenarios.
-- Document test results, identified issues, and corrective actions.
+- Verify domain membership and directory services.
+- Test Group Policy behavior using a standard domain account.
+- Document test results and supporting evidence.
 
 ## Repository Structure
 
@@ -80,10 +83,7 @@ active-directory-homelab/
 │   └── testing-and-validation.md
 │
 ├── scripts/
-│   ├── create-organizational-units.ps1
-│   ├── create-users.ps1
-│   ├── manage-user-accounts.ps1
-│   └── configure-security-groups.ps1
+│   └── create-users.ps1
 │
 ├── data/
 │   └── sample-employees.csv
@@ -106,30 +106,39 @@ active-directory-homelab/
 **Status: In Progress**
 
 **Completed:**
-- Deployed Windows Server 2025 Standard Evaluation virtual machine.
-- Installed Active Directory Domain Services.
-- Promoted the server to a domain controller.
-- Established the `adlab.local` domain.
-- Created and organized the GitHub project repository.
+- Deployed a Windows Server 2025 Standard Evaluation virtual machine.
+- Installed Active Directory Domain Services and promoted the server to a domain controller.
+- Established the `adlab.local` Active Directory domain.
+- Configured DNS and VirtualBox networking.
+- Deployed a Windows 11 client and successfully joined it to the domain.
+- Created the departmental OU structure for IT, HR, Accounting, and Engineering.
+- Created departmental security groups and configured initial user memberships.
+- Created and configured six Group Policy Objects.
+- Verified client connectivity and DNS resolution.
+- Successfully tested the Control Panel restriction using a standard domain account.
+- Created the employee CSV containing 100 fictional employee records.
+- Developed and executed the PowerShell user provisioning script.
+- Automated creation of 100 employee accounts and their organization into departmental OUs.
+- Assigned provisioned users to their corresponding departmental security groups.
+- Verified successful user provisioning.
+- Created the GitHub project repository and supporting documentation.
 
 **Upcoming:**
-- Configure isolated VirtualBox networking and static IP addressing.
-- Deploy and domain-join the Windows 11 client.
-- Build the departmental Active Directory structure.
-- Implement PowerShell-based identity provisioning.
-- Configure security groups, access controls, and Group Policy.
-- Complete asset classification, threat modeling, and security validation.
+- Complete the enterprise asset inventory and classification.
+- Develop the identity threat assessment and risk mitigation reports.
+- Complete the remaining project documentation.
 
 ## Project Outcomes
 
 Upon completion, this project will demonstrate:
 
 - Enterprise-style Active Directory infrastructure deployment and administration.
-- Automated identity provisioning and account management at scale.
+- Automated identity provisioning and account management using PowerShell.
 - Centralized authentication and authorization.
-- Departmental access controls and least-privilege implementation.
-- Group Policy-based security enforcement.
-- Practical identity threat assessment and security validation.
+- Departmental security group administration and access controls.
+- Group Policy configuration and workstation security restrictions.
+- Enterprise asset classification and identity-related threat assessment.
+- Practical security testing and documentation.
 
 ## Disclaimer
 
