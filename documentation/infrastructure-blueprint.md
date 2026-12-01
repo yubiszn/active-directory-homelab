@@ -1,4 +1,3 @@
-
 # Infrastructure Blueprint
 ## Active Directory & Enterprise Identity Security Lab
 
@@ -6,7 +5,7 @@
 
 This document outlines the architecture of a simulated enterprise Windows environment built using Oracle VirtualBox, Windows Server 2025, and Windows 11.
 
-The infrastructure is designed to provide a controlled environment for implementing and testing enterprise directory services, centralized authentication, identity management, network services, and security controls.
+The infrastructure provides a controlled environment for implementing and testing enterprise directory services, centralized authentication, identity management, network services, and security controls.
 
 The environment consists of a Windows Server 2025 domain controller and a Windows 11 client workstation operating within a virtualized lab environment.
 
@@ -17,7 +16,7 @@ The environment consists of a Windows Server 2025 domain controller and a Window
 | Virtualization Platform | Oracle VirtualBox 7.2.22 |
 | Host Operating System | Windows 11 |
 | Server Operating System | Windows Server 2025 Standard Evaluation |
-| Client Operating System | Windows 11 |
+| Client Operating System | Windows 11 Pro |
 | Virtualization Type | Hardware-assisted virtualization |
 
 ## 3. Virtual Machine Architecture
@@ -44,10 +43,11 @@ The lab consists of two primary virtual machines.
 
 ### 3.2 Client Workstation — ADClient
 
-| Component | Planned Configuration |
+| Component | Configuration |
 |---|---|
+| Virtual Machine Name | Client |
 | Hostname | ADClient |
-| Operating System | Windows 11 |
+| Operating System | Windows 11 Pro |
 | Primary Role | Domain-joined client workstation |
 | Domain | adlab.local |
 
@@ -70,86 +70,103 @@ The Active Directory environment uses the following domain:
 | Authentication Protocol | Kerberos |
 | Name Resolution | DNS |
 
-The domain will provide centralized identity and access management for the simulated organization.
+The domain provides centralized identity and access management for the simulated organization.
 
-Departmental Organizational Units, security groups, user accounts, and access controls will be implemented during the identity and access management phase.
+The Active Directory structure includes departmental Organizational Units, user accounts, and security groups.
+
+```text
+adlab.local
+└── USA
+    ├── Users
+    │   ├── IT
+    │   ├── HR
+    │   ├── Accounting
+    │   └── Engineering
+    ├── Groups
+    └── Computers
+```
+
+PowerShell was used to provision 100 fictional employee accounts and assign them to their respective departmental OUs and security groups.
 
 ## 5. Network Architecture
 
-The virtual machines will operate within a network configuration designed to support communication between the domain controller and client workstation.
+The virtual machines operate within a VirtualBox NAT Network configured to support communication between the domain controller and client workstation.
 
-| Component | Planned Configuration |
+| Component | Configuration |
 |---|---|
-| Virtual Network | To be finalized during network implementation |
+| Virtual Network | ADLab-Network |
+| Network Type | NAT Network |
+| Network Address | 10.0.2.0/24 |
 | Domain Controller | ADServer |
 | Client Workstation | ADClient |
-| Network Addressing | Static IPv4 |
 | Name Resolution | DNS provided by ADServer |
 
 ### 5.1 IP Addressing
 
-The final IP addressing scheme will be documented after the network configuration is implemented and verified.
-
 | Setting | ADServer | ADClient |
 |---|---|---|
-| IPv4 Address | Pending verification | Pending configuration |
-| Subnet Mask | Pending verification | Pending configuration |
-| Default Gateway | Pending verification | Pending configuration |
-| Preferred DNS | 127.0.0.1 (planned) | ADServer IP (planned) |
+| IPv4 Address | 10.0.2.15 | 10.0.2.3 |
+| Subnet Mask | 255.255.255.0 | 255.255.255.0 |
+| Default Gateway | 10.0.2.2 | DHCP assigned |
+| Preferred DNS | 127.0.0.1 | 10.0.2.15 |
+| IP Assignment | Static | DHCP |
 
-### 5.2 Network Configuration Considerations
+### 5.2 Network Configuration
 
-- Configure consistent network connectivity between both virtual machines.
-- Assign static IPv4 addresses where appropriate.
-- Configure the domain controller as the DNS server for domain clients.
-- Verify domain name resolution and connectivity.
-- Ensure the client can locate and communicate with the domain controller.
+- Configured the ADServer with a static IPv4 address.
+- Configured the client to obtain its IP address through DHCP.
+- Configured ADServer as the client's preferred DNS server.
+- Verified network connectivity between both virtual machines.
+- Tested domain name resolution and domain controller SRV records.
+- Successfully joined the client workstation to adlab.local.
 
 ## 6. Infrastructure Architecture Diagram
 
 ```text
-             VirtualBox Environment
-                      |
-          +-----------+-----------+
-          |                       |
-     ADServer                 ADClient
- Windows Server 2025          Windows 11
-          |                       |
-       AD DS                     Domain
-        DNS                    Workstation
-          |                       |
-          +------ adlab.local ----+
+              VirtualBox Environment
+                       |
+              ADLab-Network
+                       |
+             +---------+---------+
+             |                   |
+          ADServer             ADClient
+      Windows Server 2025    Windows 11 Pro
+             |                   |
+          AD DS                  |
+           DNS                   |
+             |                   |
+             +---- adlab.local --+
+                       |
+             Centralized Identity
+                & Authentication
 ```
 
 ## 7. Implementation Status
 
 ### Completed
 
-- Deployed Windows Server 2025 Standard Evaluation virtual machine.
-- Installed Active Directory Domain Services.
-- Promoted ADServer to a domain controller.
-- Established the adlab.local domain.
-- Created the GitHub project repository.
-
-### In Progress
-
-- Infrastructure architecture documentation.
-- Static IP and DNS configuration.
-- VirtualBox network configuration.
-- Windows 11 client deployment and domain integration.
+- Deployed Windows Server 2025 and Windows 11 virtual machines.
+- Installed AD DS and DNS and promoted ADServer to a domain controller.
+- Created the adlab.local domain and departmental OU structure.
+- Configured network connectivity and joined the client to the domain.
+- Created departmental security groups and configured Group Policy.
+- Provisioned 100 fictional employee accounts using PowerShell.
+- Verified user counts, OU organization, and group membership.
 
 ### Planned
 
-- Departmental Organizational Unit design.
-- Automated provisioning of 1,000+ fictional employee accounts using PowerShell.
-- Security group configuration and role-based access control.
-- Group Policy implementation and security hardening.
-- NTFS permissions and departmental resource access controls.
-- Asset classification and threat modeling.
-- Infrastructure testing and validation.
+- Complete asset classification and inventory documentation.
+- Complete threat assessment and risk mitigation documentation.
+- Finalize infrastructure testing and project documentation.
 
 ## 8. Scope and Limitations
 
 This infrastructure is an isolated educational homelab designed to simulate selected enterprise Windows infrastructure and identity security practices.
 
-All employee accounts and organizational information will be fictional. The environment is intended for technical learning, experimentation, and professional portfolio demonstration rather than production deployment.
+All employee accounts and organizational information are fictional. The environment is intended for technical learning, experimentation, and professional portfolio demonstration rather than production deployment.
+
+## 9. Project Evidence
+
+Captured screenshots documenting virtual machine configuration, Active Directory architecture, network connectivity, PowerShell user provisioning, and Group Policy implementation.
+
+Organized the implementation and testing evidence in `screenshots/`.
