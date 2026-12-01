@@ -1,114 +1,92 @@
-# Group Policy Configuration
+# Testing and Validation
 
 ## Overview
 
-Configured Group Policy within the `adlab.local` domain to strengthen account security, standardize workstation settings, manage department resources, and restrict unauthorized access to selected system features.
+Performed network connectivity and DNS validation to verify communication between the Windows 11 client and the Windows Server 2025 domain controller.
 
-Created and configured six Group Policy Objects (GPOs):
+Testing confirmed successful client-to-server communication, domain name resolution, and LDAP service record discovery.
 
-1. Password Policy
-2. Account Lockout Policy
-3. Drive Mapping
-4. Desktop Wallpaper
-5. Restrict Control Panel
-6. Disable USB Storage
+## Network Connectivity Testing
 
-## 1. Password Policy
+Tested connectivity between `ADClient` and `ADServer` using the Windows `ping` command.
 
-Configured password settings to strengthen domain account security.
-
-The policy included:
-
-- Minimum password length (12 characters)
-- Password complexity requirements
-- Maximum password age (90 days)
-
-**GPO location:** `adlab.local` → `USA` → `Computers` OU.
-
-## 2. Account Lockout Policy
-
-Configured account lockout settings to help protect domain accounts against repeated invalid logon attempts.
-
-The policy included:
-
-- Account lockout threshold (3 invalid attempts)
-- Account lockout duration
-- Reset account lockout counter
-
-**GPO location:** [Document the actual linked OU after confirming it.]
-
-## 3. Drive Mapping
-
-Configured department-based drive mapping to provide users with access to shared resources associated with their department.
-
-Created shared folders for the following departments:
-
-- IT
-- HR
-- Engineering
-- Accounting
-
-Configured folder sharing and access permissions, then created a GPO to automatically map the appropriate department drive when users signed in.
-
-**Target OUs:** IT, HR, Engineering, and Accounting.
-
-## 4. Desktop Wallpaper
-
-Configured a desktop wallpaper policy to standardize the appearance of domain-user workstations.
-
-- Selected a wallpaper image for the lab.
-- Configured the desktop wallpaper setting through Group Policy.
-- Applied the policy to domain users' desktops.
-
-**Target OUs:** IT, HR, Engineering, and Accounting.
-
-## 5. Restrict Control Panel
-
-Configured a user restriction policy to prevent standard domain users from accessing Control Panel and Windows PC Settings.
-
-- Enabled the policy that prohibits access to Control Panel and PC Settings.
-- Applied the restriction to standard domain users.
-
-**Target OUs:** IT, HR, Engineering, and Accounting.
-
-## 6. Disable USB Storage
-
-Configured removable-storage restrictions to prevent USB storage devices from being used on domain workstations.
-
-- Configured removable-storage access settings.
-- Enabled the restriction on USB storage devices.
-
-**Target computer:** `ADClient`.
-
-## 7. Group Policy Verification
-
-Used the following commands on the Windows 11 client to refresh Group Policy and review the applied policies.
+**Command:**
 
 ```powershell
-gpupdate /force
-gpresult /r
+ping 10.0.2.15
 ```
 
-- `gpupdate /force` refreshed Group Policy settings.
-- `gpresult /r` displayed the applied Group Policy Objects and policy information.
+**Results:**
 
-Validated the policies through the following tests:
+| **Test**         | **Result**  |
+| ---------------- | ----------- |
+| Destination      | `ADServer`  |
+| IP Address       | `10.0.2.15` |
+| Packets Sent     | 4           |
+| Packets Received | 4           |
+| Packet Loss      | 0%          |
 
-| **GPO** | **Validation** |
-| --- | --- |
-| Password Policy | Pending testing. |
-| Account Lockout Policy | Pending testing. |
-| Drive Mapping | Pending testing. |
-| Desktop Wallpaper | Pending testing. |
-| Restrict Control Panel | Confirmed restriction when a standard domain user attempted to access Control Panel. |
-| Disable USB Storage | Pending testing. |
+Confirmed successful communication between the Windows 11 client and the domain controller.
 
-## 8. Project Evidence
+## DNS Resolution Testing
 
-Captured screenshots of the Group Policy configurations, policy application, and client-side testing.
+Used `nslookup` to verify that the client could resolve the Active Directory domain.
 
-Configuration evidence was organized in `screenshots/group-policy/`, while client testing evidence was organized in `screenshots/testing/`.
+**Command:**
 
-## 9. Documentation
+```powershell
+nslookup adlab.local
+```
 
-Documented the Group Policy configuration, policy settings, target locations, and validation procedures as part of the Active Directory homelab project.
+Verified that the domain resolved to the domain controller's IP address, `10.0.2.15`.
+
+The initial DNS queries returned timeout messages before successfully resolving the domain.
+
+## LDAP Service Record Testing
+
+Queried the Active Directory LDAP service record to verify domain controller discovery through DNS.
+
+**Command:**
+
+```powershell
+nslookup -type=SRV _ldap._tcp.dc._msdcs.adlab.local
+```
+
+**Results:**
+
+| **Setting**       | **Result**             |
+| ----------------- | ---------------------- |
+| Service           | LDAP                   |
+| Protocol          | TCP                    |
+| Port              | 389                    |
+| Domain Controller | `adserver.adlab.local` |
+| IP Address        | `10.0.2.15`            |
+
+Successfully retrieved the LDAP service record and resolved the domain controller address.
+
+## Group Policy Testing
+
+Performed client-side testing to verify Group Policy behavior after configuring and applying the policies.
+
+### Control Panel Restriction
+
+Tested the Control Panel restriction using a standard domain user account.
+
+| **Test**          | **Result** |
+| ----------------- | ---------- |
+| Policy            | Restrict Control Panel |
+| Test Account      | Standard domain user |
+| Action            | Attempted to open Control Panel |
+| Expected Result   | Access to Control Panel and PC Settings is denied |
+| Actual Result     | Windows displayed a restriction message |
+| Status            | Passed |
+
+**Displayed message:**
+
+> This operation has been cancelled due to restrictions in effect on this computer. Please contact your system administrator.
+
+## Project Evidence
+
+Captured screenshots documenting client network configuration, connectivity, DNS resolution, and Group Policy testing.
+
+Organized the testing evidence in `screenshots/testing/`.
