@@ -5,9 +5,9 @@
 
 The purpose of this project is to design, deploy, administer, and secure a simulated enterprise Windows environment using Windows Server 2025 and Active Directory Domain Services (AD DS).
 
-The lab replicates foundational enterprise IT infrastructure and identity management practices within an isolated virtual environment. It provides hands-on experience implementing centralized authentication, directory services, user administration, access controls, security policies, and administrative automation.
+The lab replicates foundational enterprise IT infrastructure and identity management practices within a virtualized environment. It provides hands-on experience implementing centralized authentication, directory services, user administration, access controls, security policies, and administrative automation.
 
-The environment will simulate an organization with multiple business departments and more than 1,000 fictional employee accounts.
+The environment simulates an organization with four business departments and 100 fictional employee accounts.
 
 ## 2. Project Objectives
 
@@ -17,10 +17,10 @@ The primary objectives are to:
 - Establish a centralized Active Directory domain and DNS infrastructure.
 - Configure virtual networking and integrate a Windows 11 client.
 - Design a departmental Organizational Unit (OU) structure.
-- Automate large-scale user provisioning and account administration using PowerShell.
+- Automate user provisioning using PowerShell.
 - Implement departmental security groups and role-based access controls.
 - Apply centralized security policies through Group Policy.
-- Configure and validate NTFS permissions for departmental resources.
+- Configure departmental shared folders and access permissions.
 - Evaluate identity-related security risks and document appropriate mitigations.
 - Test and verify infrastructure functionality and security controls.
 
@@ -28,35 +28,39 @@ The primary objectives are to:
 
 The lab uses Oracle VirtualBox to host virtual machines on a Windows-based physical computer.
 
-| Component | Planned Configuration |
+| Component | Configuration |
 |---|---|
-| Virtualization Platform | Oracle VirtualBox 7.2 |
+| Virtualization Platform | Oracle VirtualBox 7.2.22 |
 | Server Operating System | Windows Server 2025 Standard Evaluation |
-| Client Operating System | Windows 11 |
+| Client Operating System | Windows 11 Pro |
 | Domain Controller | ADServer |
+| Client Virtual Machine | Client |
+| Client Hostname | ADClient |
 | Active Directory Domain | adlab.local |
 | Directory Services | Active Directory Domain Services |
 | Name Resolution | DNS |
 | Automation | PowerShell |
 | Administrative Tools | ADUC, DNS Manager, GPMC |
-| Network Architecture | Isolated VirtualBox Internal Network |
+| Network Architecture | VirtualBox NAT Network |
 
-## 4. Planned Directory Architecture
+## 4. Active Directory Architecture
 
-The Active Directory environment will represent a fictional enterprise with the following departmental structure:
+The Active Directory environment represents a fictional enterprise with the following departmental structure:
 
 - IT
-- Human Resources
-- Finance
+- HR
+- Accounting
 - Engineering
 
-Each department will have its own Organizational Unit and associated security groups. User accounts will be organized according to departmental assignments and access requirements.
+Each department has its own Organizational Unit and associated security group. User accounts are organized according to departmental assignments and access requirements.
 
-The directory structure will support centralized identity administration, group-based permissions, and delegated administrative organization.
+The directory structure supports centralized identity administration, group-based permissions, and organized account management.
 
-## 5. Planned Infrastructure Architecture
+A PowerShell provisioning script was developed to create 100 fictional employee accounts from a CSV file and assign them to their respective departmental OUs and security groups.
 
-The environment will consist of two primary virtual machines:
+## 5. Infrastructure Architecture
+
+The environment consists of two primary virtual machines.
 
 **ADServer**
 - Runs Windows Server 2025.
@@ -64,49 +68,59 @@ The environment will consist of two primary virtual machines:
 - Hosts Active Directory Domain Services and DNS.
 - Provides centralized domain authentication and directory administration.
 - Manages domain identities, groups, and security policies.
+- Uses a static IPv4 address of `10.0.2.15`.
 
 **ADClient**
-- Runs Windows 11.
-- Connects to the isolated lab network.
-- Joins the `adlab.local` domain.
+- Runs Windows 11 Pro.
+- Connects to the `ADLab-Network` virtual network.
+- Obtains its IP address through DHCP.
+- Uses ADServer as its preferred DNS server.
+- Joined the `adlab.local` domain.
 - Provides a client environment for authentication, policy application, and access-control testing.
 
-The two virtual machines will communicate through a dedicated VirtualBox Internal Network.
+Both virtual machines communicate through the VirtualBox NAT Network named `ADLab-Network`.
 
 ## 6. Implementation Phases
 
 ### Phase 1 — Infrastructure Deployment
-- Deploy Windows Server 2025 and Windows 11 virtual machines.
-- Configure VirtualBox networking.
-- Assign static IP addresses and DNS settings.
-- Install and configure Active Directory Domain Services.
-- Promote the server to a domain controller.
-- Establish the `adlab.local` domain.
-- Join the Windows 11 client to the domain.
+
+- Deployed Windows Server 2025 and Windows 11 virtual machines.
+- Configured VirtualBox networking.
+- Configured server static IP addressing and client DHCP.
+- Installed Active Directory Domain Services and DNS.
+- Promoted ADServer to a domain controller.
+- Established the `adlab.local` domain.
+- Joined the Windows 11 client to the domain.
 
 ### Phase 2 — Active Directory Administration
-- Design departmental Organizational Units.
-- Create departmental security groups.
-- Develop PowerShell scripts for bulk user provisioning.
-- Generate more than 1,000 fictional employee accounts.
-- Organize accounts according to departmental structure.
-- Implement account administration and lifecycle management.
+
+- Created departmental Organizational Units.
+- Created departmental security groups.
+- Developed a PowerShell script for bulk user provisioning.
+- Generated 100 fictional employee records using CSV.
+- Provisioned 100 domain user accounts.
+- Organized accounts according to departmental structure.
+- Assigned users to their corresponding departmental security groups.
 
 ### Phase 3 — Identity Security & Access Control
-- Apply role-based access control.
-- Configure least-privilege permissions.
-- Implement departmental resource access restrictions.
-- Configure NTFS permissions.
-- Validate authorized and unauthorized access scenarios.
+
+- Configured departmental security groups.
+- Organized user accounts according to departmental roles.
+- Configured departmental shared folders and access permissions.
+- Established group-based access management.
 
 ### Phase 4 — Group Policy & Security Hardening
-- Create and configure Group Policy Objects.
-- Implement password and account lockout policies.
-- Apply workstation security restrictions.
-- Configure selected software restrictions.
-- Verify policy application on the Windows 11 client.
+
+- Created and configured six Group Policy Objects.
+- Configured password and account lockout policies.
+- Configured departmental drive mapping.
+- Applied desktop wallpaper restrictions.
+- Restricted access to Control Panel and PC Settings.
+- Configured USB storage restrictions.
+- Tested the Control Panel restriction using a standard domain account.
 
 ### Phase 5 — Asset Classification & Threat Modeling
+
 - Develop an enterprise asset inventory.
 - Classify assets by sensitivity and business criticality.
 - Identify threats targeting Active Directory and identity infrastructure.
@@ -114,16 +128,17 @@ The two virtual machines will communicate through a dedicated VirtualBox Interna
 - Document potential attack paths, business impact, and mitigations.
 
 ### Phase 6 — Testing & Validation
-- Verify network connectivity and DNS resolution.
-- Validate domain authentication.
-- Test user and group permissions.
-- Confirm Group Policy enforcement.
-- Evaluate access-control effectiveness.
-- Document test results and corrective actions.
+
+- Verified network connectivity and DNS resolution.
+- Validated domain controller LDAP service records.
+- Confirmed successful domain membership and authentication.
+- Verified user provisioning and departmental OU organization.
+- Verified departmental security group membership.
+- Tested the Control Panel restriction on the Windows 11 client.
 
 ## 7. Documentation & Evidence
 
-The repository will maintain technical documentation and supporting evidence throughout implementation.
+The repository maintains technical documentation and supporting evidence throughout implementation.
 
 | Directory | Purpose |
 |---|---|
@@ -133,20 +148,26 @@ The repository will maintain technical documentation and supporting evidence thr
 | `screenshots/` | Visual evidence of configuration and testing |
 | `reports/` | Asset classification, threat assessments, and security analysis |
 
-Each major implementation milestone will be documented with its configuration details, relevant screenshots, and validation results.
+Each major implementation milestone is documented with configuration details, relevant screenshots, and validation results.
 
 ## 8. Project Scope & Limitations
 
 This project is a personal educational homelab designed to simulate selected enterprise identity and infrastructure security practices.
 
-The environment is isolated using VirtualBox Internal Networking. It does not represent a production enterprise deployment, and all employee accounts and organizational data are fictional.
+The environment uses VirtualBox networking to connect its virtual machines. All employee accounts and organizational data are fictional.
 
-The project focuses on foundational Windows enterprise infrastructure, Active Directory administration, identity security, access control, automation, and security analysis.
+The project focuses on foundational Windows enterprise infrastructure, Active Directory administration, identity security, access control, automation, and security analysis. It is intended for technical learning, experimentation, and professional portfolio demonstration rather than production deployment.
 
 ## 9. Project Status
 
 **Status:** In Progress
 
-The initial Windows Server 2025 environment has been deployed, Active Directory Domain Services has been installed, and the server has been promoted to a domain controller for the `adlab.local` domain.
+The Windows Server 2025 domain controller and Windows 11 client have been deployed and integrated into the `adlab.local` domain. Active Directory administration, 100-user PowerShell provisioning, departmental security groups, and Group Policy configuration have been implemented and verified.
 
-Further network configuration, Windows 11 client integration, identity administration, security controls, and validation will be documented as implementation progresses.
+Remaining work includes asset classification, threat assessment, risk mitigation documentation, and final project documentation.
+
+## 10. Project Evidence
+
+Captured screenshots documenting infrastructure configuration, Active Directory administration, PowerShell user provisioning, departmental organization, security group membership, and Group Policy implementation and testing.
+
+Organized the implementation and testing evidence in `screenshots/`.
